@@ -1,0 +1,36 @@
+[package]
+name = "fmsynth"
+version = "0.1.0"
+edition = "2024"
+description = "Sound-effect synthesis core using a YM3438 (OPN2) FM chip, with an optional seplayer CLI."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sanokata/fmsynth"
+readme = "README.md"
+keywords = ["fm-synthesis", "ym3438", "opn2", "audio", "sound-effects"]
+categories = ["multimedia::audio"]
+
+[dependencies]
+# --- Dependencies of the synthesis core (lib). With just these, the library stays lightweight. ---
+serde = { version = "1", features = ["derive"] }
+nuked-opn2-rs = { git = "https://github.com/sanokata/nuked-opn2-rs" }
+
+# --- Dependencies used only by the seplayer binary. Enabled only by the `seplayer` feature. ---
+clap = { version = "4", features = ["derive"], optional = true }
+ron = { version = "0.8", optional = true }
+# Only raw SamplesBuffer playback is used, so file decoders (symphonia/mp3/flac) are not needed.
+rodio = { version = "0.20", default-features = false, optional = true }
+# For WAV writing (--wav).
+hound = { version = "3.5", optional = true }
+
+[features]
+# Default is library-only. `cargo add fmsynth` pulls in only the re-exports and the core.
+default = []
+# Bundle the seplayer CLI. Use via `cargo install fmsynth --features seplayer` /
+# `cargo run --features seplayer --bin seplayer`.
+seplayer = ["dep:clap", "dep:ron", "dep:rodio", "dep:hound"]
+
+[[bin]]
+name = "seplayer"
+path = "src/bin/seplayer.rs"
+# Without this feature the binary is not built (so library users are not forced to pull in playback deps).
+required-features = ["seplayer"]
